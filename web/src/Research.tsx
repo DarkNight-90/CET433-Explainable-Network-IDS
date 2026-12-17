@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { CircleCheck, FlaskConical, Info } from 'lucide-react'
-import { cost, number, percent, phase1, precision, results } from './data'
+import { cost, number, percent, phase1, precision } from './data'
 import type { Matrix, Result } from './data'
+import { useApi } from './api'
+import type { Historical, HistoricalResult } from './api'
 import { Badge, External, PageHeader, Panel } from './ui'
 
 const metrics = [
@@ -29,16 +31,26 @@ function Confusion({ matrix }: { matrix: Matrix }) {
 }
 
 export default function Research() {
+  const {data, error, loading} = useApi<Historical[]>('/research/evaluations')
+  return <>
+    <PageHeader tag="Research evidence" title="ML Research Lab" description="Historical internal validation results recovered from the experiment manifests. Independent replay is pending custody confirmation.">
+      <Badge tone="cyan"><FlaskConical size={15} aria-hidden="true"/> Historical internal validation</Badge>
+    </PageHeader>
+    {loading && <p role="status">Loading historical evaluations…</p>}
+    {error && <p role="alert" className="empty">{error}</p>}
+    {data?.length === 0 && <p className="empty">No historical evaluations are registered.</p>}
+    {!!data?.length && <Comparison results={data.map(row => ({...row, ...row.metrics}))}/>}
+  </>
+}
+
+function Comparison({results}: {results: HistoricalResult[]}) {
   const [stage, setStage] = useState<'All' | 'A' | 'B'>('All')
   const [metric, setMetric] = useState<Metric>('f1')
-  const [modelId, setModelId] = useState('a-lr')
+  const [modelId, setModelId] = useState(results[0].id)
   const visible = results.filter(row => stage === 'All' || row.stage === stage)
   const selected = results.find(row => row.id === modelId) ?? results[0]
-  const costs = results.flatMap(row => row.matrix ? [{ label: (row.stage === 'B' ? 'Tuned ' : '') + row.model, value: cost(row.matrix) }] : [])
+  const costs = results.flatMap(row => row.matrix ? [{ label: row.model, value: cost(row.matrix) }] : [])
   return <>
-    <PageHeader tag="Research evidence" title="ML Research Lab" description="Measured binary results on 35,068 frozen internal validation flows at threshold 0.5. The official test partition remains unopened for model evaluation.">
-      <Badge tone="cyan"><FlaskConical size={15} aria-hidden="true"/> Internal validation</Badge>
-    </PageHeader>
     <div className="research-context">
       <div className="panel context-card"><Badge tone="blue">Stage A</Badge><h2>Fixed baselines</h2><p>Logistic Regression, Random Forest and LightGBM use the same frozen validation population.</p></div>
       <div className="panel context-card"><Badge tone="violet">Stage B</Badge><h2>52 completed fits</h2><p>The team reports 50 fold fits and two final refits. Mean CV F1 selected settings within each tree family.</p></div>
@@ -64,7 +76,8 @@ export default function Research() {
         })}</ul>
       </Panel>
       <Panel title="Confusion matrix" description={selected.model + ' · Stage ' + selected.stage}>
-        {selected.matrix ? <Confusion matrix={selected.matrix}/> : <p className="empty">The Stage A tree confusion counts are unavailable in the reviewed report. Select Logistic Regression or a Stage B model.</p>}
+        {selected.matrix ? <Confusion matrix={selected.matrix}/> : <p className="empty">The recorded confusion matrix is unavailable.</p>}
+        <p>Recorded operating status: <strong>{selected.operating_point.status}</strong>. Selected threshold {selected.operating_point.threshold.toFixed(6)} was a descriptive cost point.</p>
         <div className="model-values">
           {[...metrics, { id: 'auc' as const, label: 'Reported ROC-AUC' }].map(item => {
             const value = item.id === 'auc' ? selected.auc : read(selected, item.id)
@@ -76,7 +89,7 @@ export default function Research() {
     <Panel title="Estimated error cost" description="Analyst-equivalent minutes on internal validation. Policy weights model error burden as 5 × FP + 120 × FN.">
       <ul className="bar-list cost-bars">{costs.map(({ label, value }) => <li key={label}><div><span>{label}</span><strong>{number(value)} min</strong></div><progress value={value} max={Math.max(...costs.map(item => item.value))} aria-label={label + ' estimated cost'}/></li>)}</ul>
     </Panel>
-    <div className="callout research-note"><Info size={20} aria-hidden="true"/><div><strong>Evidence provenance</strong><p>Confusion-derived metrics and costs were checked against supplied counts. Stage A tree summaries, ROC-AUC scalars, fit totals and threshold-wide infeasibility come from team reports. Original score vectors and run exports were unavailable for independent replication. The lab displays no synthetic ROC points.</p><External href={phase1.replace('/tree/', '/blob/') + '/baseline.md'}>Read the Phase 1 baseline report</External></div></div>
+    <div className="callout research-note"><Info size={20} aria-hidden="true"/><div><strong>Evidence provenance</strong><p>Experiment {selected.experiment}. The confusion matrices and metrics come from the verified historical manifest. The original evaluation used frozen internal validation at threshold 0.5. All five manifests record that the joint operating target was infeasible.</p><External href={phase1.replace('/tree/', '/blob/') + '/baseline.md'}>Read the Phase 1 baseline report</External></div></div>
     <p className="integrity-line"><CircleCheck size={16} aria-hidden="true"/> Cohort supports from frozen M02.2: 11,200 Normal · 23,868 Attack</p>
   </>
 }

@@ -1,0 +1,227 @@
+[
+  {
+    "run_key": "a-1-logistic_regression",
+    "model": "Logistic Regression",
+    "experiment": "m03-stage-a-001",
+    "stage": "A",
+    "manifest_sha256": "06e2b2b72439dde7d75f54e5e2f2d3a6c88966febbc62002ee8629e68b0a975d",
+    "artifact_sha256": "dd40bd370e8fea7821cf12feb535d256e72b60252fba6cd39fff5dbfe12c770a",
+    "dataset_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "split_sha256": "4514dce655a725a2f10f4b65a4cfc8078b0c5156f8e9340f0e000708260cbfe9",
+    "code_sha256": "bb457de2de25d2319b114717cf332f221c03e1881225c060394dfcef19aab342",
+    "environment_sha256": "6f5c33c4f2f84bdccb6c433aa11e3e73c9f6f3deccbd79339a5ba8f492414c68",
+    "support": {
+      "rows": 35068,
+      "normal": 11200,
+      "attack": 23868
+    },
+    "metrics": {
+      "precision": 0.9620887594242632,
+      "recall": 0.9409669850846322,
+      "f1": 0.95141065830721,
+      "fpr": 0.07901785714285714,
+      "cost_minutes": 173505,
+      "auc": 0.9866906621088605
+    },
+    "matrix": {
+      "tp": 22459,
+      "fp": 885,
+      "tn": 10315,
+      "fn": 1409
+    },
+    "operating_point": {
+      "status": "INFEASIBLE",
+      "purpose": "descriptive_benchmark",
+      "threshold": 0.0305967060604268,
+      "TP": 23854,
+      "FP": 2309,
+      "TN": 8891,
+      "FN": 14,
+      "precision": 0.9117455949241295,
+      "recall": 0.9994134405899112,
+      "f1": 0.9535687873518418,
+      "fpr": 0.20616071428571428,
+      "cost_minutes": 13225
+    }
+  },
+  {
+    "run_key": "a-2-random_forest",
+    "model": "Random Forest",
+    "experiment": "m03-stage-a-001",
+    "stage": "A",
+    "manifest_sha256": "06e2b2b72439dde7d75f54e5e2f2d3a6c88966febbc62002ee8629e68b0a975d",
+    "artifact_sha256": "633ec7007339e52619537670dd92ef46a4d2ecd0aa9214dd1ff1e34de8762425",
+    "dataset_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "split_sha256": "4514dce655a725a2f10f4b65a4cfc8078b0c5156f8e9340f0e000708260cbfe9",
+    "code_sha256": "bb457de2de25d2319b114717cf332f221c03e1881225c060394dfcef19aab342",
+    "environment_sha256": "6f5c33c4f2f84bdccb6c433aa11e3e73c9f6f3deccbd79339a5ba8f492414c68",
+    "support": {
+      "rows": 35068,
+      "normal": 11200,
+      "attack": 23868
+    },
+    "metrics": {
+      "precision": 0.9764055140227302,
+      "recall": 0.9466649907826379,
+      "f1": 0.9613052819672828,
+      "fpr": 0.04875,
+      "cost_minutes": 155490,
+      "auc": 0.9925216854904356
+    },
+    "matrix": {
+      "tp": 22595,
+      "fp": 546,
+      "tn": 10654,
+      "fn": 1273
+    },
+    "operating_point": {
+      "status": "INFEASIBLE",
+      "purpose": "descriptive_benchmark",
+      "threshold": 0.13888111076559265,
+      "TP": 23866,
+      "FP": 2176,
+      "TN": 9024,
+      "FN": 2,
+      "precision": 0.9164426695338299,
+      "recall": 0.9999162057985588,
+      "f1": 0.9563614506111,
+      "fpr": 0.19428571428571428,
+      "cost_minutes": 11120
+    }
+  },
+  {
+    "run_key": "a-3-lightgbm",
+    "model": "LightGBM",
+    "experiment": "m03-stage-a-001",
+    "stage": "A",
+    "manifest_sha256": "06e2b2b72439dde7d75f54e5e2f2d3a6c88966febbc62002ee8629e68b0a975d",
+    "artifact_sha256": "dee39f275c71e992ca563f0ac22e3508d222ad40aaca752c1975d855a50f47c7",
+    "dataset_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "split_sha256": "4514dce655a725a2f10f4b65a4cfc8078b0c5156f8e9340f0e000708260cbfe9",
+    "code_sha256": "bb457de2de25d2319b114717cf332f221c03e1881225c060394dfcef19aab342",
+    "environment_sha256": "6f5c33c4f2f84bdccb6c433aa11e3e73c9f6f3deccbd79339a5ba8f492414c68",
+    "support": {
+      "rows": 35068,
+      "normal": 11200,
+      "attack": 23868
+    },
+    "metrics": {
+      "precision": 0.9793993654656873,
+      "recall": 0.9441511647394001,
+      "f1": 0.9614523113680483,
+      "fpr": 0.04232142857142857,
+      "cost_minutes": 162330,
+      "auc": 0.9930412824852163
+    },
+    "matrix": {
+      "tp": 22535,
+      "fp": 474,
+      "tn": 10726,
+      "fn": 1333
+    },
+    "operating_point": {
+      "status": "INFEASIBLE",
+      "purpose": "descriptive_benchmark",
+      "threshold": 0.052057709103631715,
+      "TP": 23868,
+      "FP": 2210,
+      "TN": 8990,
+      "FN": 0,
+      "precision": 0.9152542372881356,
+      "recall": 1.0,
+      "f1": 0.9557522123893806,
+      "fpr": 0.19732142857142856,
+      "cost_minutes": 11050
+    }
+  },
+  {
+    "run_key": "b-1-random_forest",
+    "model": "Tuned Random Forest",
+    "experiment": "m03-stage-b-001",
+    "stage": "B",
+    "manifest_sha256": "440fe941bec04763b61f9191d4241c22ed4d57bb113f3ced9d467039f31bb345",
+    "artifact_sha256": "13a3bd7256f10879fff574a0a7c6b9fb5c401fa5b7609dbeea364ac334a0ef8d",
+    "dataset_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "split_sha256": "4514dce655a725a2f10f4b65a4cfc8078b0c5156f8e9340f0e000708260cbfe9",
+    "code_sha256": "7df7c3d9c077df715cd712159709139711ca23f8c725f7319c829b632c96c239",
+    "environment_sha256": "6f5c33c4f2f84bdccb6c433aa11e3e73c9f6f3deccbd79339a5ba8f492414c68",
+    "support": {
+      "rows": 35068,
+      "normal": 11200,
+      "attack": 23868
+    },
+    "metrics": {
+      "precision": 0.9654755955355655,
+      "recall": 0.9713004860063683,
+      "f1": 0.9683792815371762,
+      "fpr": 0.07401785714285715,
+      "cost_minutes": 86345,
+      "auc": 0.9929632584871555
+    },
+    "matrix": {
+      "tp": 23183,
+      "fp": 829,
+      "tn": 10371,
+      "fn": 685
+    },
+    "operating_point": {
+      "status": "INFEASIBLE",
+      "purpose": "descriptive_benchmark",
+      "threshold": 0.09412164088345,
+      "TP": 23865,
+      "FP": 2172,
+      "TN": 9028,
+      "FN": 3,
+      "precision": 0.9165802511810116,
+      "recall": 0.9998743086978381,
+      "f1": 0.9564171926660655,
+      "fpr": 0.19392857142857142,
+      "cost_minutes": 11220
+    }
+  },
+  {
+    "run_key": "b-2-lightgbm",
+    "model": "Tuned LightGBM",
+    "experiment": "m03-stage-b-001",
+    "stage": "B",
+    "manifest_sha256": "440fe941bec04763b61f9191d4241c22ed4d57bb113f3ced9d467039f31bb345",
+    "artifact_sha256": "a87a1a358c70688833139ebe6d6ea2d2ffdc174d7680ded7cd977a412a0a6d18",
+    "dataset_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "split_sha256": "4514dce655a725a2f10f4b65a4cfc8078b0c5156f8e9340f0e000708260cbfe9",
+    "code_sha256": "7df7c3d9c077df715cd712159709139711ca23f8c725f7319c829b632c96c239",
+    "environment_sha256": "6f5c33c4f2f84bdccb6c433aa11e3e73c9f6f3deccbd79339a5ba8f492414c68",
+    "support": {
+      "rows": 35068,
+      "normal": 11200,
+      "attack": 23868
+    },
+    "metrics": {
+      "precision": 0.9772766249356886,
+      "recall": 0.9550025138260433,
+      "f1": 0.9660111883370063,
+      "fpr": 0.04732142857142857,
+      "cost_minutes": 131530,
+      "auc": 0.9939474606616151
+    },
+    "matrix": {
+      "tp": 22794,
+      "fp": 530,
+      "tn": 10670,
+      "fn": 1074
+    },
+    "operating_point": {
+      "status": "INFEASIBLE",
+      "purpose": "descriptive_benchmark",
+      "threshold": 0.022309936846260897,
+      "TP": 23868,
+      "FP": 2208,
+      "TN": 8992,
+      "FN": 0,
+      "precision": 0.9153244362632306,
+      "recall": 1.0,
+      "f1": 0.9557904853435848,
+      "fpr": 0.19714285714285715,
+      "cost_minutes": 11040
+    }
+  }
+]

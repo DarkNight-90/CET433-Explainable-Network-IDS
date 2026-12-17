@@ -1,0 +1,13 @@
+**
+!cet433_api/
+!cet433_api/**/*.py
+!cet433_api/historical_catalog.json
+!migrations/
+!migrations/**/*.py
+!migrations/script.py.mako
+!tests/
+!tests/**/*.py
+!tests/unsw_feature_contract.json
+!alembic.ini
+!requirements.lock
+!requirements-test.lock

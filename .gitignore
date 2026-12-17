@@ -53,6 +53,7 @@ metrics.json
 /runs/*
 /logs/*
 /artifacts/generated/
+/CET433_Final_Evaluation_Review_Package*.zip
 /audits/
 /models/
 /snapshots/

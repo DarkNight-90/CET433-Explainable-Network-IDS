@@ -4,35 +4,40 @@ import type { CaseTab } from './Dashboard'
 import { incidents, initialCase } from './data'
 import type { Case, Incident, Status } from './data'
 import { Explainability, Methodology, Roadmap } from './Methods'
+import { ConnectedExplainability, Models } from './AI'
 import Overview from './Overview'
 import Research from './Research'
 import { Badge } from './ui'
 
+const LiveDashboard = lazy(() => import('./LiveDashboard'))
 const Dashboard = lazy(() => import('./Dashboard'))
 
 const routes = [
   { id: 'overview', name: 'Overview', icon: Gauge },
   { id: 'soc', name: 'SOC Dashboard', icon: Activity },
+  { id: 'illustrative', name: 'Illustrative Walkthrough', icon: Play },
   { id: 'research', name: 'ML Research Lab', icon: FlaskConical },
+  { id: 'models', name: 'Model Management', icon: Boxes },
   { id: 'explainability', name: 'Explainability Center', icon: Boxes },
+  { id: 'illustrative-xai', name: 'Illustrative Explanations', icon: Boxes },
   { id: 'methodology', name: 'Dataset & Methodology', icon: BookOpen },
   { id: 'roadmap', name: 'Project Roadmap', icon: GitBranch },
 ] as const
 
 type Route = typeof routes[number]['id']
-const getRoute = (): Route => routes.find(route => '#' + route.id === window.location.hash)?.id ?? 'overview'
+const getRoute = (): Route => routes.find(route => '#' + route.id === window.location.hash)?.id ?? 'soc'
 const subscribe = (callback: () => void) => {
   window.addEventListener('hashchange', callback)
   return () => window.removeEventListener('hashchange', callback)
 }
 const guided = [
-  { title: 'Observe a suspicious flow', help: 'Find “Unusual outbound transfer” in the synthetic queue, then open the case.', route: 'soc' },
-  { title: 'Inspect its attributes', help: 'Check the flow endpoints, connection state and byte counts in the investigation drawer.', route: 'soc', tab: 'attributes' },
-  { title: 'Review illustrative evidence', help: 'Read the scripted observation and consider the plausible benign explanation.', route: 'soc', tab: 'evidence' },
-  { title: 'Investigate the incident', help: 'Acknowledge the alert, then mark it under investigation before continuing.', route: 'soc', tab: 'workflow' },
-  { title: 'Record an analyst decision', help: 'Add your assessment as a note, then mark the case reviewed. You can export it locally.', route: 'soc', tab: 'workflow' },
+  { title: 'Observe a suspicious flow', help: 'Find “Unusual outbound transfer” in the synthetic queue, then open the case.', route: 'illustrative' },
+  { title: 'Inspect its attributes', help: 'Check the flow endpoints, connection state and byte counts in the investigation drawer.', route: 'illustrative', tab: 'attributes' },
+  { title: 'Review illustrative evidence', help: 'Read the scripted observation and consider the plausible benign explanation.', route: 'illustrative', tab: 'evidence' },
+  { title: 'Investigate the incident', help: 'Acknowledge the alert, then mark it under investigation before continuing.', route: 'illustrative', tab: 'workflow' },
+  { title: 'Record an analyst decision', help: 'Add your assessment as a note, then mark the case reviewed. You can export it locally.', route: 'illustrative', tab: 'workflow' },
   { title: 'Compare measured research', help: 'Compare Stage A with Stage B and select a model to inspect its confusion matrix.', route: 'research' },
-  { title: 'Explore the future explanation workflow', help: 'Switch between illustrative error cases and local or global explanations.', route: 'explainability' },
+  { title: 'Explore the future explanation workflow', help: 'Switch between illustrative error cases and local or global explanations.', route: 'illustrative-xai' },
 ] satisfies Array<{ title: string; help: string; route: Route; tab?: CaseTab }>
 
 const focusLater = (id: string) => window.requestAnimationFrame(() => document.getElementById(id)?.focus())
@@ -70,7 +75,7 @@ export default function App() {
         setStep(null)
         setFinished(false)
         focusLater('start-tour')
-      } else if (route === 'soc' && active) {
+      } else if (route === 'illustrative' && active) {
         setActive(undefined)
         focusLater('main-content')
       }
@@ -87,7 +92,7 @@ export default function App() {
     if (target.tab) setTab(target.tab)
     if (route !== target.route) window.location.hash = target.route
     focusLater('guide-title')
-    if (route === 'soc' && target.tab) document.getElementById('case-heading')?.scrollIntoView({ block: 'nearest' })
+    if (route === 'illustrative' && target.tab) document.getElementById('case-heading')?.scrollIntoView({ block: 'nearest' })
   }
 
   function launch() {
@@ -129,7 +134,7 @@ export default function App() {
   return <div className={isGuide ? 'shell guide-open' : 'shell'}>
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); focusLater('main-content') }}>Skip to main content</a>
     <aside className={'sidebar' + (menuOpen ? ' mobile-open' : '')}>
-      <a className="brand" href="#overview" onClick={() => { setMenuOpen(false); setStep(null); setFinished(false) }}>
+      <a className="brand" href="#soc" onClick={() => { setMenuOpen(false); setStep(null); setFinished(false) }}>
         <span className="brand-mark"><Shield size={24} strokeWidth={1.7} aria-hidden="true"/></span><span><strong>CET433 <b>SOC Lab</b></strong><small>Explainable Network IDS</small></span>
       </a>
       <div className="nav-caption">WORKSPACE</div>
@@ -143,13 +148,16 @@ export default function App() {
         <div className="top-actions"><Badge tone="cyan">Academic demo</Badge><button id="start-tour" className="button secondary compact" onClick={launch}><Play size={14} aria-hidden="true"/><span>Guided demo</span></button></div>
       </div>
       <main id="main-content" tabIndex={-1} className="content" key={route}>
+        {route === 'soc' && <Suspense fallback={<p role="status">Loading the SOC dashboard…</p>}><LiveDashboard/></Suspense>}
         {route === 'overview' && <Overview launch={launch}/>}
-        {route === 'soc' && <Suspense fallback={<p role="status">Loading the SOC dashboard…</p>}><Dashboard cases={cases} active={active} tab={tab} select={select} chooseTab={setTab}
+        {route === 'illustrative' && <Suspense fallback={<p role="status">Loading the SOC dashboard…</p>}><Dashboard cases={cases} active={active} tab={tab} select={select} chooseTab={setTab}
           close={() => { setActive(undefined); focusLater('main-content') }}
           update={(id, status) => modify(id, { label: eventFor(status) }, status)}
           addNote={(id, note) => modify(id, { label: 'Analyst note added', note })}/></Suspense>}
         {route === 'research' && <Research/>}
-        {route === 'explainability' && <Explainability/>}
+        {route === 'models' && <Models/>}
+        {route === 'explainability' && <ConnectedExplainability/>}
+        {route === 'illustrative-xai' && <Explainability/>}
         {route === 'methodology' && <Methodology/>}
         {route === 'roadmap' && <Roadmap/>}
       </main>
