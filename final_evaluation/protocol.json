@@ -1,0 +1,261 @@
+{
+  "protocol_id": "cet433-b10-final-evaluation-v1",
+  "status": "frozen_pending_independent_review_and_separate_approval",
+  "models": {
+    "binary": {
+      "id": "aee419b1-623e-500d-b214-e6751000f6b2",
+      "run_id": "cet433-final-native-binary-001",
+      "artifact_sha256": "73dfbeb8988bd86f8848d07383be73207241cb14e455b2ac30855ef30e2b8e81",
+      "registration_sha256": "d7ee0c2fc9c76202b46e91c010225877d9b5799efe4451f1c5557a01ebd9e306",
+      "validation_sha256": "c4a053fea2a13f5ad0811a3ab7364d88e84d0f818fb31dc33a6feb3811e184ed",
+      "preprocessing_sha256": "f4f095b15475becf8c0b3b07a4ca250466d2c43e34ce0f2607c08990f7ba7d7b",
+      "preprocessing_id": "unsw-ordered-native-categories-v1",
+      "threshold": 0.035102068592724044,
+      "threshold_basis": "selected from fit-only five-fold out-of-fold scores before internal validation; frozen and unchanged"
+    },
+    "multiclass": {
+      "id": "5a880f18-3525-5a24-81f5-216795afb119",
+      "run_id": "cet433-final-native-multiclass-001",
+      "artifact_sha256": "579f52ebb41f92a305f0126dce5e8efdcce35773b9eaac1cae9d48bb590f1273",
+      "registration_sha256": "3d6c7b2e2497477c0d1815db143c8379662dfefbb247817181411a28e32be14b",
+      "validation_sha256": "4f48724989c70c146891f86db6eb7e240d57a9bd7ae3ebba56a626bee284c25e",
+      "preprocessing_sha256": "f4f095b15475becf8c0b3b07a4ca250466d2c43e34ce0f2607c08990f7ba7d7b",
+      "preprocessing_id": "unsw-ordered-native-categories-v1",
+      "decision_policy": "argmax class score; exact ties follow canonical class order"
+    }
+  },
+  "data": {
+    "dataset": "UNSW-NB15 official publisher training/testing partitions",
+    "official_test_relative_path": "data/official/UNSW_NB15_testing-set.csv",
+    "official_test_sha256_expected_from_dataset_manifest": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+    "official_test_rows_expected_from_dataset_manifest": 82332,
+    "development_training_sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "dataset_manifest_sha256": "dbe215fb62bfd1c7e7951832be6fb6c6aacd9ca96bb1dcb5922c08bf6a78f187",
+    "split_assignment_file_sha256": "9567d718fb7fd70f2216104d77691ad48db9e056fad3028c8babb7f90c12be6f",
+    "split_positional_assignment_sha256": "4514dce655a725a2f10f4b65a4cfc8078b0c5156f8e9340f0e000708260cbfe9",
+    "split_support": {
+      "training_rows": 175341,
+      "fit_rows": 140273,
+      "validation_rows": 35068,
+      "group_disjoint_cv_folds": 5
+    },
+    "development_groups_file": "artifacts/generated/final-evaluation/development_groups.json",
+    "development_groups_sha256": "54c4158ac3e5bdba749b0b49098953b0b543004ad359b9e7baace3d8c7917fc5",
+    "development_grouping_policy": "cet433-exact-groups-v1",
+    "feature_schema": "unsw-nb15-42-v1",
+    "feature_count": 42,
+    "feature_order": [
+      "dur",
+      "proto",
+      "service",
+      "state",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes",
+      "rate",
+      "sttl",
+      "dttl",
+      "sload",
+      "dload",
+      "sloss",
+      "dloss",
+      "sinpkt",
+      "dinpkt",
+      "sjit",
+      "djit",
+      "swin",
+      "stcpb",
+      "dtcpb",
+      "dwin",
+      "tcprtt",
+      "synack",
+      "ackdat",
+      "smean",
+      "dmean",
+      "trans_depth",
+      "response_body_len",
+      "ct_srv_src",
+      "ct_state_ttl",
+      "ct_dst_ltm",
+      "ct_src_dport_ltm",
+      "ct_dst_sport_ltm",
+      "ct_dst_src_ltm",
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      "ct_flw_http_mthd",
+      "ct_src_ltm",
+      "ct_srv_dst",
+      "is_sm_ips_ports"
+    ],
+    "feature_columns_excluded_from_inference": [
+      "id",
+      "label",
+      "attack_cat"
+    ],
+    "ground_truth": "label and attack_cat are evaluated after inference only and are never passed to either model",
+    "canonical_classes": [
+      "Normal",
+      "Analysis",
+      "Backdoor",
+      "DoS",
+      "Exploits",
+      "Fuzzers",
+      "Generic",
+      "Reconnaissance",
+      "Shellcode",
+      "Worms"
+    ],
+    "development_exposure": [
+      "all 175341 observations in the training partition were part of development exposure",
+      "140273 fit rows and all five frozen group-disjoint CV folds were used for candidate selection",
+      "Binary threshold selection used fit-only five-fold out-of-fold predictions before internal validation",
+      "35068 frozen internal validation rows were used for final selected-model evaluation",
+      "Predefined group-preserving robustness cohort was drawn from internal validation",
+      "Approved demonstration rows were sampled from internal validation"
+    ]
+  },
+  "metrics": {
+    "binary": [
+      "accuracy",
+      "precision",
+      "recall",
+      "f1",
+      "specificity",
+      "false_positive_rate",
+      "false_negative_rate",
+      "roc_auc",
+      "average_precision",
+      "confusion_matrix",
+      "cost_5FP_120FN",
+      "cost_per_1000_rows",
+      "joint_target_recall_ge_0.95_and_fpr_lt_0.01"
+    ],
+    "multiclass": [
+      "accuracy",
+      "macro_precision_recall_f1",
+      "micro_precision_recall_f1",
+      "weighted_precision_recall_f1",
+      "per_class_precision_recall_f1_support",
+      "10x10_confusion_matrix"
+    ],
+    "confidence_intervals": {
+      "method": "exact-feature-group cluster bootstrap; sample unique feature groups with replacement and retain all rows in each sampled group",
+      "replicates": 2000,
+      "seed": 43310,
+      "interval": "two-sided percentile 95% interval (2.5th and 97.5th percentiles)",
+      "reported_metrics": "binary accuracy, precision, recall, F1, FPR, FNR, ROC-AUC and average precision; multiclass accuracy, macro precision, macro recall, macro F1 and weighted F1",
+      "undefined_replicates": "For a metric undefined at point-estimate support (for example ROC-AUC with one binary class), report not estimable and no interval. Otherwise discard undefined bootstrap replicates, report valid replicate count, and fail if fewer than 1900 valid replicates. An empty exact-feature-unseen stratum is reported as zero-support with metrics and intervals not estimable."
+    },
+    "strata": "report all official test rows and exact-feature-unseen rows, where unseen means the exact 42-feature fingerprint is absent from every row in the full development training partition; report seen/unseen counts and group counts"
+  },
+  "training_runtime": {
+    "python": "3.13.18",
+    "scientific_lock_sha256": "6f5c33c4f2f84bdccb6c433aa11e3e73c9f6f3deccbd79339a5ba8f492414c68",
+    "qualified_environment_sha256": "cf0adc94d0679f953c4ae9f6f72a427a301b5bd3030a0250addb56f1bbbf960e",
+    "platform": "Linux-7.2.15+kali-amd64-x86_64-with-glibc2.43",
+    "packages": {
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scipy": "1.15.3",
+      "scikit-learn": "1.6.1",
+      "lightgbm": "4.6.0",
+      "shap": "0.48.0"
+    },
+    "training_protocol_sha256": "ee6c97fa4d2c92d0bd966896152a3424cfb017a4a3c80109028046202188f2e0",
+    "training_code_sha256": "def022792e97cb2950c1c0ca696fa51431d786e7b3d6fbf3138a0ea8c42e8570",
+    "seed": 42,
+    "threads": 4
+  },
+  "prediction_records": {
+    "order": "official test source row order (zero-based source_position)",
+    "fields": [
+      "source_position",
+      "source_id",
+      "exact_feature_group_sha256",
+      "seen_in_development",
+      "binary_ground_truth",
+      "attack_family_ground_truth",
+      "binary_score",
+      "binary_decision",
+      "ten_ordered_multiclass_scores",
+      "multiclass_decision",
+      "binary_model_id",
+      "binary_artifact_sha256",
+      "binary_threshold",
+      "multiclass_model_id",
+      "multiclass_artifact_sha256",
+      "protocol_sha256"
+    ],
+    "feature_values": "not exported"
+  },
+  "report": [
+    "dataset and model provenance",
+    "aggregate metrics and confidence intervals",
+    "exact-feature seen/unseen strata",
+    "confusion matrices",
+    "binary operating target and fixed cost",
+    "per-family multiclass table",
+    "ordered prediction artifact hash",
+    "runtime and evaluator identity",
+    "limitations and deviations"
+  ],
+  "bundle_outputs": [
+    "protocol.json",
+    "approval_record.json",
+    "run_state.json",
+    "dataset_verification.json",
+    "model_identities.json",
+    "ordered_predictions.csv",
+    "binary_metrics.json",
+    "multiclass_metrics.json",
+    "multiclass_per_class.csv",
+    "binary_roc_precision_recall.png",
+    "binary_confusion_all_official_test_rows.png",
+    "binary_confusion_exact_feature_unseen.png",
+    "multiclass_confusion_all_official_test_rows.png",
+    "multiclass_confusion_exact_feature_unseen.png",
+    "internal_comparison.json",
+    "evaluation.json",
+    "final_holdout_report.md",
+    "execution.log",
+    "SHA256SUMS.json"
+  ],
+  "prohibitions": [
+    "no model selection, threshold selection, tuning, calibration or preprocessing changes after holdout evaluation",
+    "no access before independent protocol review and separate recorded approval",
+    "no rerun after inspecting results unless explicitly governed as a new confirmatory protocol",
+    "no official holdout rows passed into inference except the 42 ordered features",
+    "no holdout outcomes used to revise any reported model or threshold"
+  ],
+  "evaluator": {
+    "path": "final_evaluation/evaluator.py",
+    "sha256": "b1d4fc2cf59438cc1b44820eda47f3b082b25f3ce397cb7ee2957c7d47c96f4c"
+  },
+  "approval_gate": {
+    "required_record_fields": [
+      "approved",
+      "approval_id",
+      "reviewer",
+      "reviewer_confirmation_reference",
+      "approved_at_utc",
+      "protocol_sha256",
+      "scope",
+      "project_owner_authorized",
+      "project_owner",
+      "project_owner_authorized_at_utc"
+    ],
+    "required_approved_value": true,
+    "required_scope": "one-time inference-only evaluation of the exact dataset hash and model identities in this frozen protocol",
+    "approval_id_format": "canonical lowercase UUID",
+    "one_time_output_directory": "artifacts/generated/final-evaluation/runs/<approval_id>",
+    "authorization_note": "The approval record documents procedural reviewer confirmation and separate project-owner authorization. It is not cryptographic authentication of the reviewer or owner; identity and confirmation references require external verification."
+  },
+  "evaluation_dependencies": {
+    "ids_utils.py": "84de388a2577473c0248867a82371cb8e96a2003cba6f87b6fcd4cbdfbcd18e7",
+    "grouped_splits.py": "c58dedda0e3ed8b5fb109c3a17fc924072eabf90a0857446917364b6f34fa9ad",
+    "ml_service/native_preprocessing.py": "44f8f625c045a64a124036caf5b581804f0359249f312de96559c99a194ff906",
+    "colab_preflight.py": "0d421f647c69a0e54e8bf11e0842e881a3b63bdf82cc7a1d65dc5f1917c3d078",
+    "ml_service/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

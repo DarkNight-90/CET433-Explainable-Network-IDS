@@ -1,0 +1,12 @@
+{
+  "approved": false,
+  "approval_id": "00000000-0000-0000-0000-000000000000",
+  "reviewer": "REQUIRED",
+  "reviewer_confirmation_reference": "REQUIRED-REFERENCE-TO-ACTUAL-REVIEW-CONFIRMATION",
+  "approved_at_utc": "REQUIRED",
+  "protocol_sha256": "COMPUTE-FROM-final_evaluation/protocol.json",
+  "scope": "one-time inference-only evaluation of the exact dataset hash and model identities in this frozen protocol",
+  "project_owner_authorized": false,
+  "project_owner": "REQUIRED",
+  "project_owner_authorized_at_utc": "REQUIRED"
+}

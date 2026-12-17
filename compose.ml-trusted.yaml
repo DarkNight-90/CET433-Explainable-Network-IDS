@@ -1,0 +1,11 @@
+services:
+  ml:
+    environment:
+      CET433_ML_ACTIVE_ID: "${CET433_ML_ACTIVE_ID:?Set a verified model registry UUID}"
+    volumes:
+      - type: bind
+        source: "${CET433_ML_TRUSTED_DIR:?Set the private activation handoff directory}"
+        target: /trusted
+        read_only: true
+        bind:
+          create_host_path: false
