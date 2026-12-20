@@ -1,0 +1,12 @@
+services:
+  ml:
+    environment:
+      CET433_ML_ACTIVE_ID: "${CET433_ML_ACTIVE_ID:?Set the approved native model UUID}"
+      CET433_ML_NATIVE_MANIFEST_SHA256: "${CET433_ML_NATIVE_MANIFEST_SHA256:?Set the approved registration JSON digest}"
+    volumes:
+      - type: bind
+        source: "${CET433_ML_TRUSTED_DIR:?Set the approved native bundle directory}"
+        target: /trusted
+        read_only: true
+        bind:
+          create_host_path: false

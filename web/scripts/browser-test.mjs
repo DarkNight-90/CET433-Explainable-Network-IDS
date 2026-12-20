@@ -13,6 +13,8 @@ const source = await readFile(resolve(project, 'src/data.ts'), 'utf8')
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } })
 const { cost, incidents, precision, results } = await import('data:text/javascript,' + encodeURIComponent(outputText))
 const { headers: [rule] } = JSON.parse(await readFile(resolve(project, 'vercel.json'), 'utf8'))
+const historyFixture = JSON.parse(await readFile(resolve(project, '../backend/cet433_api/historical_catalog.json'), 'utf8'))
+  .map(row => ({...row, id: row.run_key}))
 const contentTypes = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8',
   '.woff2': 'font/woff2', '.png': 'image/png' }
 
@@ -44,6 +46,14 @@ try {
     server = createServer(async (request, response) => {
       try {
         const pathname = new URL(request.url, 'http://localhost').pathname
+        if (pathname === '/api/v1/research/evaluations') {
+          response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(historyFixture))
+          return
+        }
+        if (pathname === '/api/v1/predictions') {
+          response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({items: [], total: 0}))
+          return
+        }
         const path = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname))
         if (!path.startsWith(root + sep)) throw new Error('outside build')
         const body = await readFile(path)
@@ -67,13 +77,16 @@ try {
   for (const width of [1440, 820, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
     page.on('pageerror', error => browserErrors.push(String(error)))
+    page.on('response', response => {
+      if (response.status() >= 400) browserErrors.push('HTTP ' + response.status() + ' ' + response.url())
+    })
     page.on('console', message => {
       if (message.type() === 'error') browserErrors.push(message.text())
     })
     page.on('requestfailed', request => {
       if (request.failure()?.errorText !== 'net::ERR_ABORTED') browserErrors.push(request.url() + ' ' + request.failure()?.errorText)
     })
-    await page.goto(base)
+    await page.goto(base + '/#overview')
     await page.getByRole('heading', { level: 1, name: 'Network defense, explained.' }).waitFor()
     assert.equal(await page.evaluate(() => globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches), true)
     const checkWidth = async () => assert.equal(await page.evaluate(() => globalThis.document.documentElement.scrollWidth > globalThis.innerWidth), false, 'page overflow ' + page.url() + ' @' + width)
@@ -122,7 +135,7 @@ try {
       await page.getByRole('heading', { level: 1, name: 'ML Research Lab' }).waitFor()
       await page.getByRole('button', { name: 'Stage B', exact: true }).click()
       await page.getByRole('combobox', { name: 'Metric' }).selectOption('recall')
-      await page.getByRole('button', { name: /Random Forest/ }).click()
+      await page.getByRole('button', { name: /Tuned Random Forest/ }).click()
       await page.getByText('23,183', { exact: true }).waitFor()
       await page.getByText('86,345 min', { exact: true }).waitFor()
       await checkWidth()
@@ -152,7 +165,7 @@ try {
     }
 
     for (const [id, heading] of [
-      ['soc', 'SOC Dashboard'], ['research', 'ML Research Lab'], ['explainability', 'Explainability Center'],
+      ['illustrative', 'SOC Dashboard'], ['research', 'ML Research Lab'], ['explainability', 'Explainability Center'],
       ['methodology', 'Dataset & Methodology'], ['roadmap', 'Project Roadmap'], ['overview', 'Network defense, explained.'],
     ]) {
       await page.goto(base + '/#' + id)

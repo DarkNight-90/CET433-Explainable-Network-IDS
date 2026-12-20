@@ -1,0 +1,117 @@
+name: cet433-backend
+
+x-app-settings: &app-settings
+  CET433_ENVIRONMENT: local
+  CET433_APP_MODE: "${CET433_APP_MODE:-local_demo}"
+  CET433_DB_HOST: db
+  CET433_DB_NAME: cet433
+  CET433_DB_SSLMODE: disable
+
+x-backend: &backend
+  image: cet433-backend:b01-b02
+  networks: [data]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=32m,mode=1777"]
+
+services:
+  db:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    environment:
+      POSTGRES_DB: cet433
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${CET433_POSTGRES_PASSWORD:?Set a PostgreSQL bootstrap password}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      CET433_SCHEMA_PASSWORD: "${CET433_SCHEMA_PASSWORD:?Set a schema-owner password}"
+      CET433_RUNTIME_PASSWORD: "${CET433_RUNTIME_PASSWORD:?Set a runtime password}"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./backend/postgres/10-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$${CET433_RUNTIME_PASSWORD} psql -h 127.0.0.1 -U cet433_runtime -d $$POSTGRES_DB -Atqc 'SELECT 1'"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+  migrate:
+    <<: *backend
+    pull_policy: never
+    environment:
+      <<: *app-settings
+      CET433_DB_USER: cet433_schema
+      CET433_DB_PASSWORD: "${CET433_SCHEMA_PASSWORD:?Set a schema-owner password}"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-ec", "alembic upgrade head && python -m cet433_api.seed_research"]
+  backend:
+    <<: *backend
+    build:
+      context: ./backend
+      target: runtime
+    environment:
+      <<: *app-settings
+      CET433_DB_USER: cet433_runtime
+      CET433_DB_PASSWORD: "${CET433_RUNTIME_PASSWORD:?Set a runtime password}"
+      CET433_CORS_ORIGINS: '${CET433_CORS_ORIGINS:-[]}'
+      CET433_MAX_BODY_BYTES: 1048576
+      CET433_ML_URL: http://ml:8001
+      CET433_DOCS_ENABLED: "${CET433_DOCS_ENABLED:-true}"
+    networks: [data, ml_private]
+    depends_on:
+      ml:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4).close()"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+  ml:
+    build:
+      context: .
+      dockerfile: ml_service/Dockerfile
+    networks: [ml_private]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1536m
+    cpus: 2
+    pids_limit: 96
+    healthcheck:
+      test: ["CMD", "/opt/ml/bin/python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/health/ready', timeout=4).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    build: ./web
+    networks: [data, edge]
+    ports: ["127.0.0.1:${CET433_DASHBOARD_PORT:-8080}:8080"]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health/ready"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+
+networks:
+  ml_private:
+    internal: true
+  data:
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  pg_data:

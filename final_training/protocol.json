@@ -1,0 +1,47 @@
+{
+  "protocol_id": "cet433-final-native-v1",
+  "binary_run": "cet433-final-native-binary-001",
+  "multiclass_run": "cet433-final-native-multiclass-001",
+  "seed": 42,
+  "threads": 4,
+  "fit_rows": 140273,
+  "validation_rows": 35068,
+  "folds": 5,
+  "preprocessor": {
+    "id": "unsw-ordered-native-categories-v1",
+    "numeric": "Identity transformation in IEEE float64; LightGBM handles missing values",
+    "categorical": "Lexically sorted vocabulary fitted on each fold training set or full refit set. Encode using the shared NativeCategories transform. Missing and unseen categories become NaN.",
+    "reason": "Use the already reviewed data-only LightGBM registration format. Tree-native categories replace the historical one-hot encoder. Numeric identity replaces median/log/scale because the native tree learner can handle missing values directly and does not require standardization. This is a different research protocol."
+  },
+  "class_weight": "balanced, computed separately for each training fold and the full refit",
+  "training_controls": {
+    "boosting_type": "gbdt",
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbosity": -1,
+    "max_bin": 127
+  },
+  "binary_candidates": [
+    {"name": "historical-reference", "n_estimators": 400, "learning_rate": 0.05, "num_leaves": 63, "min_child_samples": 50},
+    {"name": "smaller-tree", "n_estimators": 260, "learning_rate": 0.07, "num_leaves": 31, "min_child_samples": 40}
+  ],
+  "multiclass_candidates": [
+    {"name": "compact", "n_estimators": 155, "learning_rate": 0.08, "num_leaves": 31, "min_child_samples": 25},
+    {"name": "expanded", "n_estimators": 225, "learning_rate": 0.07, "num_leaves": 47, "min_child_samples": 20}
+  ],
+  "binary_selection": "For each candidate pool exactly one held-fold prediction per fit row. Exhaustively sweep distinct scores and endpoints with score >= threshold. Prefer joint feasibility, then lowest 5*FP+120*FN, then higher AP, F1, and ROC-AUC, then declaration order. Threshold ties use fewer FP then higher threshold. Use the selected pooled OOF threshold for the refit and all validation predictions. No validation-driven changes.",
+  "multiclass_selection": "Largest unweighted mean of five fold macro-F1 values across all ten canonical classes; use first candidate for an exact tie. Predict argmax with canonical class order breaking ties.",
+  "binary_target": {"recall_min": 0.95, "fpr_exclusive_max": 0.01, "false_positive_cost": 5, "false_negative_cost": 120},
+  "parity": {"probability_atol": 1e-12, "probability_rtol": 0.0, "classes": "exact"},
+  "robustness": {
+    "baseline": "All frozen validation rows",
+    "shift": "Retain all non-TCP protocol groups and one quarter of TCP groups selected by the first eight hex digits of the existing SHA-256 exact-feature group identifier modulo four. Exact-feature groups remain intact.",
+    "diagnostics": "Binary performance at frozen OOF cutoff; Brier score and ECE using ten equal-width bins. Compare cohort mean absolute original-feature SHAP rankings on fixed 32-row position-spaced samples using Spearman and top-five overlap. Observed composition shift, no temporal inference."
+  },
+  "shap": {
+    "global": "Use 32 validation positions uniformly spaced over positional order. Compare to a separately selected 32-row cohort from the fixed shifted slice.",
+    "local": "Earliest validation row in each actual TP, TN, FP and FN stratum using the selected OOF cutoff. Mark empty strata unavailable.",
+    "tolerance": {"atol": 0.000001, "rtol": 0.00001}
+  },
+  "benchmark": {"warmup": 5, "repetitions": 30, "batch_sizes": [1, 32, 100], "repetitions_shap": 20}
+}

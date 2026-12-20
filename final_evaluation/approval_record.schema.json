@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CET433 B10.2 Official Evaluation Approval Record",
+  "description": "Procedural approval record; not cryptographic authentication of reviewer or project-owner identity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "approved",
+    "approval_id",
+    "reviewer",
+    "reviewer_confirmation_reference",
+    "approved_at_utc",
+    "protocol_sha256",
+    "scope",
+    "project_owner_authorized",
+    "project_owner",
+    "project_owner_authorized_at_utc"
+  ],
+  "properties": {
+    "approved": {
+      "const": true
+    },
+    "approval_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\s*(?:[rR][eE][qQ][uU][iI][rR][eE][dD]|[tT][oO][dD][oO]|[tT][bB][dD]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR]|[uU][nN][kK][nN][oO][wW][nN]|[nN][oO][nN][eE]|[nN][uU][lL][lL]|[rR][eE][qQ][uU][iI][rR][eE][dD]-[rR][eE][fF][eE][rR][eE][nN][cC][eE]-[tT][oO]-[aA][cC][tT][uU][aA][lL]-[rR][eE][vV][iI][eE][wW]-[cC][oO][nN][fF][iI][rR][mM][aA][tT][iI][oO][nN]|[cC][oO][mM][pP][uU][tT][eE]-[fF][rR][oO][mM]-[fF][iI][nN][aA][lL]_[eE][vV][aA][lL][uU][aA][tT][iI][oO][nN]/[pP][rR][oO][tT][oO][cC][oO][lL].[jJ][sS][oO][nN])\\s*$)[\\s\\S]*\\S[\\s\\S]*$"
+    },
+    "reviewer_confirmation_reference": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\s*(?:[rR][eE][qQ][uU][iI][rR][eE][dD]|[tT][oO][dD][oO]|[tT][bB][dD]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR]|[uU][nN][kK][nN][oO][wW][nN]|[nN][oO][nN][eE]|[nN][uU][lL][lL]|[rR][eE][qQ][uU][iI][rR][eE][dD]-[rR][eE][fF][eE][rR][eE][nN][cC][eE]-[tT][oO]-[aA][cC][tT][uU][aA][lL]-[rR][eE][vV][iI][eE][wW]-[cC][oO][nN][fF][iI][rR][mM][aA][tT][iI][oO][nN]|[cC][oO][mM][pP][uU][tT][eE]-[fF][rR][oO][mM]-[fF][iI][nN][aA][lL]_[eE][vV][aA][lL][uU][aA][tT][iI][oO][nN]/[pP][rR][oO][tT][oO][cC][oO][lL].[jJ][sS][oO][nN])\\s*$)[\\s\\S]*\\S[\\s\\S]*$"
+    },
+    "approved_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|\\+00:00)$"
+    },
+    "protocol_sha256": {
+      "const": "899c064e7ad56e22529bc4d79b49eabe4db8d9a5dbabe5d8ab73ac4e5f97440a"
+    },
+    "scope": {
+      "const": "one-time inference-only evaluation of the exact dataset hash and model identities in this frozen protocol"
+    },
+    "project_owner_authorized": {
+      "const": true
+    },
+    "project_owner": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\s*(?:[rR][eE][qQ][uU][iI][rR][eE][dD]|[tT][oO][dD][oO]|[tT][bB][dD]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR]|[uU][nN][kK][nN][oO][wW][nN]|[nN][oO][nN][eE]|[nN][uU][lL][lL]|[rR][eE][qQ][uU][iI][rR][eE][dD]-[rR][eE][fF][eE][rR][eE][nN][cC][eE]-[tT][oO]-[aA][cC][tT][uU][aA][lL]-[rR][eE][vV][iI][eE][wW]-[cC][oO][nN][fF][iI][rR][mM][aA][tT][iI][oO][nN]|[cC][oO][mM][pP][uU][tT][eE]-[fF][rR][oO][mM]-[fF][iI][nN][aA][lL]_[eE][vV][aA][lL][uU][aA][tT][iI][oO][nN]/[pP][rR][oO][tT][oO][cC][oO][lL].[jJ][sS][oO][nN])\\s*$)[\\s\\S]*\\S[\\s\\S]*$"
+    },
+    "project_owner_authorized_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|\\+00:00)$"
+    }
+  }
+}

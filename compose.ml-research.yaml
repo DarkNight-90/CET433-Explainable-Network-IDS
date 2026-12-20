@@ -1,0 +1,11 @@
+services:
+  ml:
+    environment:
+      CET433_ML_RESEARCH_BUNDLE_SHA256: "${CET433_ML_RESEARCH_BUNDLE_SHA256:?Set the independently recorded research deployment digest}"
+    volumes:
+      - type: bind
+        source: "${CET433_ML_RESEARCH_DIR:?Set the approved native-only research deployment directory}"
+        target: /trusted
+        read_only: true
+        bind:
+          create_host_path: false
